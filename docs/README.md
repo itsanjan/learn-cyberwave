@@ -26,5 +26,7 @@ Visual proof of each example running in the Cyberwave web app (Quickstart Enviro
 | `gifs/so101_say_a_pose.gif` | `05_say_a_pose.py` | Arm doing pick-and-place from plain English (animated) |
 | `gifs/go2_walk.gif` | `03_go2_walk.py` | Go2 walking forward and turning in browser Playground Mode (animated) |
 | `linkedin/` | (LinkedIn kit) | Draft post, posting checklist, and the one-take demo recording script's output folder (videos are git-ignored) |
+| `screenshots/18_thermal_mujoco_scene.jpg` | `08_thermal_view.py` | Thermal view: racks with heat signatures in the MuJoCo scene |
+| `screenshots/19_thermal_feed_hot_rack.png` | `08_thermal_view.py` | Thermal camera feed with the hot rack (L1, 47.3 °C) glowing |
 
 Note: the screenshots show the environment UUID and run IDs, but no API keys.

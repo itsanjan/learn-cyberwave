@@ -89,6 +89,15 @@ The industry finale. The Go2 walks a 4-stop route through a **datacenter** (cold
 It found the injected fault: **hot aisle 47.3 °C (critical)** and a **fan-noise warning**. See the [sample inspection report](sample_inspection_report.md).
 *Honest scope:* the sensor readings are simulated (the playground has no camera or microphone). The route, thresholds, decisions and report are real. A real deployment replaces only `read_sensors()`.
 
+
+### 3.6 `08` Thermal view: seeing the hot rack
+
+Stage 08 gives the racks a heat signature (metadata `thermal.temperature_c`): seven racks at 35 °C, and rack L1 at 47.3 °C, the same hot spot the inspection walk found. A FLIR AX8 thermal camera watches the aisle, and the hot rack shows up yellow in the feed.
+
+![thermal feed, hot rack](screenshots/19_thermal_feed_hot_rack.png)
+
+*Honest scope:* this works in MuJoCo only. The thermal camera has to be picked by `supported_simulation_backends`; the a70 and a50 models are Playground-only.
+
 ---
 
 ## 4. What broke, and what it taught
