@@ -12,7 +12,7 @@
 
 - [ ] Laptop charged, on the venue Wi-Fi, screen mirroring tested.
 - [ ] Chrome: Quickstart Environment open. Open the **⌄ menu next to SIMULATE** and pick **Playground Mode** *before* starting anything: a plain click on SIMULATE tries MuJoCo (billed, and it currently fails). Reloading the page resets it to EDIT, so redo this after any reload.
-- [ ] View: zoom out (the − button, top right) so both robots are visible (arm at x = −0.6, dog at x = +0.6), and hide the right panel.
+- [ ] View: zoom out (the − button, top right) so both robots are visible (arm home (−1, 0), dog home (0, 0); rebuild anytime with `python 07_build_scene.py`), and hide the right panel.
 - [ ] Terminal: `cd learn-cyberwave && source .venv/bin/activate`, large font.
 - [ ] Dry run: `python 02_joints_sweep.py 3` once and confirm 9/9 (this also warms up the controllers). Then `python 03_go2_walk.py` once.
 - [ ] Nobody pushes to `main` during the talk (it triggers the CI smoke test, which moves the same arm).

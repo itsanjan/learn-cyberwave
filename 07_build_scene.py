@@ -22,9 +22,10 @@ How it works
 4. `--remove` deletes everything this script created (by name prefix) and
    nothing else.
 
-Layout idea: the Go2 stands at x = +0.6 facing +x, and 06 walks a small loop
-from there. Two rows of racks flank that aisle at y = ±1.1 m, like a hot/cold
-aisle.
+Layout: everything snaps to the 1 m floor grid. Arm home (-1, 0), dog home
+(0, 0) facing +x down the aisle; two rows of racks (or pallets) in columns
+x = 1..4 at y = ±1.5. Solid colours per type: racks blue, pallets amber, boxes
+slate. Collision is off on all scenery.
 
 Gotcha: object edits (move/rotate) only show in the browser after a page
 reload, while new objects appear live. Reloading resets SIMULATE to EDIT, so
@@ -42,33 +43,47 @@ from cw_utils import connect
 RACK = "cyberwave/server-rack-42u"
 PALLET = "cyberwave/epal"
 BOX = "cyberwave/generic-box"
+ARM = "the-robot-studio/so101"
+DOG = "unitree/go2"
 
-AISLE_Y = 1.1     # metres from the aisle centre line to each rack row
-RACK_PITCH = 0.7  # metres between rack centres (a 42U rack is about 0.6 m wide)
+# --- Layout rules: everything on the 1 m floor grid, like a real site plan ----
+# Why a grid: real facilities are laid out on a floor grid (datacenter tiles are
+# 600 mm; warehouse bays are numbered by row and column). Grid positions are easy
+# to name ("rack L3"), easy to check by eye, and easy for a robot route to target.
+GRID = 1.0       # metres per cell, the same as the editor's floor grid lines
+AISLE_Y = 1.5    # rows sit 1.5 cells either side of the aisle centre line → 3 m aisle
+COLS = range(1, 5)   # racks/pallets in columns x = 1, 2, 3, 4 (one per cell)
+
+# --- Colours: solid, high-contrast, one colour per object type ---------------
+# Why: a viewer (or a manager on a dashboard) should tell object types apart at a
+# glance. Blue = IT equipment, amber = pallets/stock, slate = boxes. The robots
+# keep their own colours (yellow arm, grey dog), so they stand out from the scenery.
+COLOR = {RACK: "#2563EB", PALLET: "#F59E0B", BOX: "#64748B"}
+
+# Robots get a fixed "home" cell too, so every scene starts from the same place.
+# The dog stands at the aisle entrance facing +x (down the aisle) for 06's walk.
+ROBOT_HOMES = [("arm", ARM, -1 * GRID, 0.0, 0), ("dog", DOG, 0.0, 0.0, 0)]
 
 
 def datacenter() -> list[tuple]:
-    """Two facing rows of 4 racks (yaw 0 vs 180 so their fronts face the aisle)."""
+    """Two facing rows of 4 racks, one per grid cell; fronts face the aisle (yaw 180 vs 0)."""
     items = []
-    for i in range(4):
-        x = 0.4 + i * RACK_PITCH
-        items.append((f"DC rack L{i + 1}", RACK, x, +AISLE_Y, 180))
-        items.append((f"DC rack R{i + 1}", RACK, x, -AISLE_Y, 0))
-    # No walls: the catalog wall is about 4 m tall and 6 m long and swamped the scene
-    # (we tried, see the screenshots). Two rack rows already read as an aisle.
+    for c in COLS:
+        items.append((f"DC rack L{c}", RACK, c * GRID, +AISLE_Y, 180, 0.0))
+        items.append((f"DC rack R{c}", RACK, c * GRID, -AISLE_Y, 0, 0.0))
+    # No walls: the catalog wall is about 4 m tall and 6 m long and swamped the scene.
     return items
 
 
 def warehouse() -> list[tuple]:
-    """Pallets in two rows, with boxes on some of them."""
+    """Two rows of pallets, one per grid cell, with a box on every other pallet."""
     items = []
-    for i in range(4):
-        x = 0.4 + i * 0.9
-        items.append((f"WH pallet L{i + 1}", PALLET, x, +AISLE_Y, 0))
-        items.append((f"WH pallet R{i + 1}", PALLET, x, -AISLE_Y, 0))
-        if i % 2 == 0:   # boxes on every other pallet, so it looks used, not staged
-            items.append((f"WH box L{i + 1}", BOX, x, +AISLE_Y, 0))
-            items.append((f"WH box R{i + 1}", BOX, x, -AISLE_Y, 0))
+    for c in COLS:
+        for row, y in (("L", +AISLE_Y), ("R", -AISLE_Y)):
+            items.append((f"WH pallet {row}{c}", PALLET, c * GRID, y, 0, 0.0))
+            if c % 2 == 1:   # every other pallet loaded, so it looks used, not staged
+                # z = 0.144: a Euro pallet is 144 mm tall, so the box sits ON it.
+                items.append((f"WH box {row}{c}", BOX, c * GRID, y, 0, 0.144))
     return items
 
 
@@ -76,12 +91,33 @@ SITES = {"datacenter": datacenter, "warehouse": warehouse}
 PREFIXES = ("DC ", "WH ")
 
 
+def style(cw, twin, color: str) -> None:
+    """Solid colour + collision off, via the twin's metadata.
+
+    Why metadata: the SDK has no colour/collision helpers. We set them once in the
+    web editor's Twin properties dialog, read the twin back, and found the keys:
+    metadata.appearance_override.color and metadata.physics_override.disable_collision.
+    Collision off: scenery is visual only, so the robots never snag on it.
+    """
+    raw = cw.twins.get_raw(twin.uuid)
+    meta = dict((raw.get("metadata") if isinstance(raw, dict) else raw.metadata) or {})
+    meta["appearance_override"] = {**meta.get("appearance_override", {}), "color": color}
+    meta["physics_override"] = {**meta.get("physics_override", {}), "disable_collision": True}
+    cw.twins.update(str(twin.uuid), metadata=meta)
+
+
 def build(cw, layout: list[tuple]) -> None:
-    for name, asset, x, y, yaw in layout:
+    for label, asset, x, y, yaw in ROBOT_HOMES:   # existing robots: just re-home them
+        t = cw.twin(asset)
+        t.edit_position(x=x, y=y, z=0.0 if asset == ARM else 0.288)  # Go2 body height
+        t.edit_rotation(yaw=yaw)
+        print(f"  homed  {label:<16} at ({x:+.1f}, {y:+.1f})")
+    for name, asset, x, y, yaw, z in layout:
         t = cw.twin(asset, name=name)   # get-or-create by (asset, name)
-        t.edit_position(x=x, y=y, z=0.0)
+        t.edit_position(x=x, y=y, z=z)
         t.edit_rotation(yaw=yaw)        # degrees
-        print(f"  placed {name:<16} {asset:<28} at ({x:+.2f}, {y:+.2f}) yaw {yaw}")
+        style(cw, t, COLOR[asset])
+        print(f"  placed {name:<16} at ({x:+.1f}, {y:+.1f})  {COLOR[asset]}  collision off")
 
 
 def remove(cw) -> None:
