@@ -50,7 +50,7 @@ cp .env.example .env   # then fill in your values
 In `.env`:
 
 - `CYBERWAVE_API_KEY`: create one under **Profile → API Tokens** on cyberwave.com.
-- `CYBERWAVE_ENVIRONMENT_ID`: the UUID of an environment on cyberwave.com. Needed with SDK 0.7.6.
+- `CYBERWAVE_ENVIRONMENT_ID`: the UUID of an environment on cyberwave.com. Needed with SDK 0.7.6 (upstream bug: [cyberwave-python#47](https://github.com/cyberwave-os/cyberwave-python/issues/47), fix in progress: [#43](https://github.com/cyberwave-os/cyberwave-python/pull/43)).
 - `CYBERWAVE_WORKSPACE_ID`: only if your token covers more than one workspace.
 
 Never commit `.env`. It is in `.gitignore`.

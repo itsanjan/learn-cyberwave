@@ -104,7 +104,7 @@ Stage 08 gives the racks a heat signature (metadata `thermal.temperature_c`): se
 
 | Problem | Cause | Fix / lesson |
 |---|---|---|
-| `Asset 'the-robot-studio/so101' not found` | SDK 0.7.6: auto-creating the Quickstart Environment sets `workspace_id`, which hides the public catalog | Set `CYBERWAVE_ENVIRONMENT_ID` in `.env`. **Read the library source when the docs disagree with reality.** |
+| `Asset 'the-robot-studio/so101' not found` | SDK 0.7.6: auto-creating the Quickstart Environment sets `workspace_id`, which hides the public catalog | Set `CYBERWAVE_ENVIRONMENT_ID` in `.env`. **Read the library source when the docs disagree with reality.** Upstream bug: [cyberwave-python#47](https://github.com/cyberwave-os/cyberwave-python/issues/47), fix in progress: [#43](https://github.com/cyberwave-os/cyberwave-python/pull/43). |
 | An arm command sent ±20 **radians** | Arm `joints.set()` defaults to radians | Always pass `degrees=` explicitly. **Units are a safety issue on real hardware.** |
 | A fake 18/18 joint check | The commanding twin's cache echoes its own targets | Verify through an independent observer. **Never trust a readback from the thing you commanded.** |
 | The first command sometimes ignored | The controller policy attaches on first use | Warm-up command plus a 3 s wait in `get_twin()` |
