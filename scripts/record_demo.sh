@@ -38,6 +38,15 @@ clear
 # Runs in the background so the demo can run in the foreground meanwhile.
 screencapture -v -k -x -V "$MAX_SECONDS" "$OUT" &
 REC=$!
+# Always stop the recorder when this script exits, for ANY reason: a failed
+# demo step (set -e exits early), Ctrl+C, or normal completion. Without this,
+# a failure left screencapture recording an idle screen until the 150 s cap.
+stop_recording() {
+  kill -INT "$REC" 2>/dev/null || true   # SIGINT = finish writing the file cleanly
+  wait "$REC" 2>/dev/null || true
+  echo "Saved: $OUT"
+}
+trap stop_recording EXIT
 sleep 2   # let the recorder spin up before anything happens on screen
 
 banner "1/3  Trust: command every joint, verify through an independent client"
@@ -52,8 +61,4 @@ python 03_go2_walk.py
 
 banner "github.com/itsanjan/learn-cyberwave · built at the Cyberwave Physical AI workshop, Pune"
 sleep 2
-
-# Stop the recording cleanly. SIGINT makes screencapture finish writing the file.
-kill -INT "$REC" 2>/dev/null || true
-wait "$REC" 2>/dev/null || true
-echo "Saved: $OUT"
+# The EXIT trap above stops the recording and prints where it was saved.
