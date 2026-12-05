@@ -24,6 +24,9 @@ Next: the same code on a real arm, and real sensors for the inspection walk.
 
 Thanks to Aditya Bisht, Khushi Sharma and the Cyberwave Pune chapter for hosting, and Technogise for the venue.
 
+Stack: Python 3.12 · Cyberwave SDK (digital twins over REST + MQTT) · SO-101 arm + Unitree Go2 · GitHub Actions · Claude Code
+Repo: https://github.com/itsanjan/learn-cyberwave
+
 #PhysicalAI #Robotics #DigitalTwin #Python #Cyberwave
 
 ---
