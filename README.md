@@ -65,6 +65,7 @@ Never commit `.env`. It is in `.gitignore`.
 | `05_say_a_pose.py` | Say a pose | Plain English to arm motion: words → intent → a known safe pose → motion. The same pipeline as an LLM robot agent, with keyword rules standing in for the LLM |
 | `06_inspection_walk.py` | Inspection walk | A robot "gemba walk": the Go2 checks 4 stops with noise, visual and temperature sensors and writes a report. Runs with `--dry-run` and no API |
 | `07_build_scene.py` | Build scene | Furnish the empty environment as a datacenter (server racks) or warehouse (pallets and boxes). Idempotent; `--remove` deletes only what it created |
+| `08_thermal_view.py` | Thermal view | Give the racks a heat signature and watch them through a simulated FLIR thermal camera. Works in MuJoCo only. `--off` reverts |
 | `cw_utils.py` | Shared helpers | Setup and SDK workarounds in one place, imported by the numbered scripts |
 
 Scripts with a number are run directly, e.g. `python 02_joints_sweep.py`. The 2-minute showcase run sheet and pitch are in [`DEMO.md`](DEMO.md).
