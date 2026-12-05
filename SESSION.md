@@ -37,7 +37,7 @@
   CYBERWAVE_API_KEY=your_api_key_here
   # CYBERWAVE_WORKSPACE_ID=...   # only needed if the token covers multiple workspaces
   ```
-- [ ] Run `01_hello_twin.py` successfully in simulation
+- [x] Run `01_hello_twin.py` successfully in simulation
 
 ---
 
@@ -55,8 +55,8 @@ arm.edit_position(x=1.0, y=0.0, z=0.5)    # place it in the scene
 arm.edit_rotation(yaw=90)                 # degrees
 
 names = arm.joints.list()
-arm.joints.set(names[0], 20)              # DEGREES by default (degrees=False for radians)
-arm.joints.print_joint_states()
+arm.joints.set({names[0]: 20}, degrees=True)  # default is RADIANS on arm twins: always pass degrees=
+print(dict(arm.joints.get(timeout=5)))    # live joint state, radians
 
 dog = cw.twin("unitree/go2")              # locomotion twin
 dog.move_forward(0.3)                     # live/driver only: raises NotSimulatedError in sim
@@ -80,7 +80,7 @@ cw.disconnect()
 
 | File | Goal | Status |
 |---|---|---|
-| `01_hello_twin.py` | Create an SO101 twin, move one joint in sim | ⬜ |
+| `01_hello_twin.py` | Create an SO101 twin, move one joint in sim | ✅ runs |
 | `02_joints_sweep.py` | Loop through all joints, read state back | ⬜ |
 | `03_go2_walk.py` | Drive the Go2 dog in sim | ⬜ |
 | `04_live.py` | Same code against a real robot at the venue | ⬜ |
@@ -104,6 +104,12 @@ Goal: a demo that works in under 2 minutes, and a robot that physically moves (t
 
 
 ### Hands-on learnings / gotchas
+- **SDK 0.7.6 bug:** without `CYBERWAVE_ENVIRONMENT_ID`, `cw.twin("the-robot-studio/so101")` fails with *Asset not found*. Creating the quickstart environment sets `workspace_id`, which hides public catalog assets. Fix: set `CYBERWAVE_ENVIRONMENT_ID` in `.env`.
+- **Units:** `arm.joints.set(...)` defaults to **radians** on arm twins (my first run sent ±20 rad). Always pass `degrees=True` or `degrees=False`.
+- **SO101 joints** are named `_1`..`_6` (`_1` shoulder pan → `_6` gripper).
+- **First command can be dropped** while the controller attaches. Send a warm-up command and wait about 3 s.
+- `python-dotenv`: inside heredoc/stdin scripts use `load_dotenv(".env")` (auto-discovery asserts).
+- Env: https://cyberwave.com/anjans-workspace/envs/quickstart-environment
 
 
 ### Questions to ask
