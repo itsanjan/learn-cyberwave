@@ -19,6 +19,11 @@ Learning repo for the [Cyberwave](https://cyberwave.com) Physical AI workshop (P
 | ![Arm moved out of the dog](docs/screenshots/01_so101_arm_edit_mode.jpg) | ![MuJoCo failed to load](docs/screenshots/02_mujoco_failed_to_load_env.jpg) |
 | `01_hello_twin`: arm moved to x = 1, clear of the dog | MuJoCo run fails to load the Quickstart Environment (see [`SESSION.md`](SESSION.md)) |
 
+| Pick-and-place | |
+|---|---|
+| ![Pick-and-place step 1](docs/screenshots/09_say_pose_seq1.jpg) | ![Pick-and-place step 2](docs/screenshots/10_say_pose_seq2.jpg) |
+| `05_say_a_pose`: step 1 | `05_say_a_pose`: step 2, arm moves to the next keyframe |
+
 ## Setup
 
 Requires Python 3.10+ (the Cyberwave SDK does not support 3.9).
@@ -45,6 +50,7 @@ Never commit `.env`. It is in `.gitignore`.
 | `01_hello_twin.py` | Hello twin | Prove the whole chain works: key, environment, twin, one command, the arm moves |
 | `02_joints_sweep.py` | Joint sweep | "Command, then verify": move every joint and read it back through an independent observer |
 | `03_go2_walk.py` | Go2 walk | Can a robot dog move in the free playground? Settle the docs-vs-SDK question by experiment |
+| `05_say_a_pose.py` | Say a pose | Plain English to arm motion: words → intent → a known safe pose → motion. The same pipeline as an LLM robot agent, with keyword rules standing in for the LLM |
 | `cw_utils.py` | Shared helpers | Setup and SDK workarounds in one place, imported by the numbered scripts |
 
 Scripts with a number are run directly, e.g. `python 02_joints_sweep.py`.

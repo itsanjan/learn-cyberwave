@@ -13,5 +13,9 @@ Visual proof of each example running in the Cyberwave web app (Quickstart Enviro
 | `screenshots/06_go2_before_walk.jpg` | `03_go2_walk.py` | Go2 dog before any command |
 | `screenshots/07_go2_after_move_forward.jpg` | `03_go2_walk.py` | Go2 after `move_forward(0.5)` |
 | `screenshots/08_go2_after_turn_left.jpg` | `03_go2_walk.py` | Go2 after `turn_left(pi/4)` |
+| `screenshots/09_say_pose_seq1.jpg` | `05_say_a_pose.py` | Pick-and-place sequence, step 1 |
+| `screenshots/10_say_pose_seq2.jpg` | `05_say_a_pose.py` | Pick-and-place sequence, step 2 |
+| `screenshots/11_say_pose_seq3.jpg` | `05_say_a_pose.py` | Pick-and-place sequence, step 3 |
+| `screenshots/12_say_pose_seq4_home.jpg` | `05_say_a_pose.py` | Pick-and-place sequence, back at home pose |
 
 Note: the screenshots show the environment UUID and run IDs, but no API keys.
