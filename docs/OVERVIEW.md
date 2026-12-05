@@ -45,6 +45,10 @@ Both twins were created at the origin, so the arm spawned *inside* the dog. One 
 |---|---|
 | ![overlap](screenshots/00_scene_overlapping_twins.jpg) | ![separated](screenshots/01_so101_arm_edit_mode.jpg) |
 
+Stage 07 then furnishes the empty grid as a datacenter aisle: two rows of server racks, placed by `07_build_scene.py`. The arm and the dog share the same scene.
+
+![datacenter scene](screenshots/17_datacenter_scene.jpg)
+
 ### 3.2 `02` Joint sweep: command, then verify
 
 Each of the SO-101's 6 joints goes to +15°, −15° and 0°, and after every move the position is read back **through a second, independent client**. Why: the SDK writes your *target* into the commanding twin's local cache, so reading it back there always "passes". My first version reported a fake 18/18 for exactly that reason.

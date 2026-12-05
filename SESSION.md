@@ -125,6 +125,7 @@ cw.disconnect()
 | `04_live.py` | Hardware | Same sweep against a real robot | ⬜ |
 | `05_say_a_pose.py` | AI/ML | Text → keyframe pose | ✅ 14 poses, keyword intents + side memory |
 | `DEMO.md` | Product | 2-min demo script + 3-line pitch | ✅ |
+| `07_build_scene.py` | Product / industry | Furnish the environment: 2 rows of 42U server racks around the Go2's aisle (or warehouse pallets and boxes); idempotent; `--remove` | ✅ |
 | `06_inspection_walk.py` | Industry (final) | Gemba-walk style inspection: the robot (Go2 or drone) visits waypoints in a datacenter or warehouse and checks noise / visual / temperature at each stop, then writes a report | ⬜ |
 
 ## Open-build project ideas (1:30 – 2:30)
@@ -156,6 +157,7 @@ Goal: a demo that works in under 2 minutes, and a robot that physically moves (t
 - **Both twins spawn at (0, 0)** and overlap. Moved the arm with `arm.edit_position(x=1.0, y=0, z=0)`.
 - **05 say-a-pose:** words → (action, side) intent → one of the 14 catalog keyframe poses → smooth 12-step move. Bug found on the first run: "grab it" after "ready on the left" went to the center. Fixed with a one-variable conversation memory (the last side mentioned). The LLM upgrade only replaces `understand()`.
 - **06 inspection walk:** route → walk → sense → judge against real limits (ASHRAE 18–27 °C inlet, 85 dB(A) action level) → findings with severity and actions → `reports/*.md` + `.json`. Sensors are simulated (Playground has no camera); swap only `read_sensors()` for real data. `--dry-run` runs without the API. Sample: `docs/sample_inspection_report.md`.
+- **Scene building (07):** catalog has `cyberwave/server-rack-42u`, `epal` pallets, `generic-box`, `wall`, plus a ModalAI Starling drone. Racks are real scale (about 2 m tall). The catalog wall is about 4 m × 6 m and swamped the scene, so it was dropped. **Edits to existing objects only show after a browser reload** (new objects appear live), and a reload resets SIMULATE to EDIT. From straight above, upright racks looked like they were lying down: check from the side before "fixing" rotations.
 - `python-dotenv`: inside heredoc/stdin scripts use `load_dotenv(".env")` (auto-discovery asserts).
 - Env: https://cyberwave.com/anjans-workspace/envs/quickstart-environment
 
