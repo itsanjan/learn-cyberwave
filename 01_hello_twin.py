@@ -17,8 +17,9 @@ Key ideas
 Run:  python 01_hello_twin.py   (then watch it in your Quickstart Environment)
 """
 import time
-from dotenv import load_dotenv
+
 from cyberwave import Cyberwave
+from dotenv import load_dotenv
 
 # The SDK reads CYBERWAVE_API_KEY / CYBERWAVE_ENVIRONMENT_ID from environment
 # variables but doesn't open .env itself, so load it first. The environment id

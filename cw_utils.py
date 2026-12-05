@@ -22,8 +22,8 @@ import os
 import time
 from pathlib import Path
 
-from dotenv import load_dotenv
 from cyberwave import Cyberwave
+from dotenv import load_dotenv
 
 # Catalog "registry IDs": vendor/model, like a package name for a robot.
 # cw.twin(<registry id>) finds the robot in the catalog and makes a digital copy.

@@ -1,42 +1,53 @@
 # learn-cyberwave
 
-Hands-on scripts for [Cyberwave](https://cyberwave.com), a platform for controlling robots and sensors as digital twins. The same code runs against a simulated twin and a real robot.
+Learning repo for the [Cyberwave](https://cyberwave.com) Physical AI workshop (Pune, 2026-12-05). Each numbered script adds one idea on top of the last: a robot arm and a quadruped, controlled from Python as a digital twin. The same code is meant to drive a simulated twin and a real robot.
 
 ## Setup
 
-Requires Python 3.10+ (the Cyberwave SDK does not support Python 3.9).
+Requires Python 3.10+ (the Cyberwave SDK does not support 3.9).
 
 ```bash
 uv venv --python 3.12
 source .venv/bin/activate
 uv pip install cyberwave python-dotenv
+cp .env.example .env   # then fill in your values
 ```
 
-Create your environment file:
-
-```bash
-cp .env.example .env
-```
-
-Then fill in `.env`:
+In `.env`:
 
 - `CYBERWAVE_API_KEY`: create one under **Profile → API Tokens** on cyberwave.com.
-- `CYBERWAVE_ENVIRONMENT_ID`: the UUID of an environment from cyberwave.com. Required with SDK 0.7.6.
-- `CYBERWAVE_WORKSPACE_ID`: only needed if your token covers more than one workspace.
+- `CYBERWAVE_ENVIRONMENT_ID`: the UUID of an environment on cyberwave.com. Needed with SDK 0.7.6.
+- `CYBERWAVE_WORKSPACE_ID`: only if your token covers more than one workspace.
 
-Never commit `.env`. It is listed in `.gitignore`.
+Never commit `.env`. It is in `.gitignore`.
 
 ## Scripts
 
-| File | What it does |
-|---|---|
-| `01_hello_twin.py` | Creates an SO101 arm twin in the playground sim and moves one joint |
+| File | Title | Motive |
+|---|---|---|
+| `01_hello_twin.py` | Hello twin | Prove the whole chain works: key, environment, twin, one command, the arm moves |
+| `02_joints_sweep.py` | Joint sweep | "Command, then verify": move every joint and read it back through an independent observer |
+| `cw_utils.py` | Shared helpers | Setup and SDK workarounds in one place, imported by the numbered scripts |
+
+Scripts with a number are run directly, e.g. `python 02_joints_sweep.py`.
+
+## Safety
+
+- The default runtime is `playground`, a free lightweight sim.
+- `simulation` starts a billable MuJoCo cloud run.
+- `live` drives the real robot and its motors. Only use it with the robot in front of you and a clear workspace.
 
 ## Notes
 
-- Joint angles default to radians on arm twins. Always pass `degrees=True` or `degrees=False`.
-- SO101 joints are named `_1` through `_6`, where `_1` is shoulder pan and `_6` is the gripper.
-- The first command sent to a twin can be dropped while the controller attaches. Wait a few seconds after connecting.
+- SDK 0.7.6 gotchas and the workshop log are in [`SESSION.md`](SESSION.md). Repo conventions for contributors are in [`CLAUDE.md`](CLAUDE.md).
+- Arm twins take joint angles in **radians** by default. Always pass `degrees=True` or `degrees=False`.
+- SO-101 joints are `_1` to `_6`: `_1` is shoulder pan, `_6` is the gripper.
+
+## CI
+
+`.github/workflows/ci.yml` runs `ruff check` and a compile check on every push and pull request. It never calls the Cyberwave API and uses no secrets.
+
+`.github/workflows/hello-twin.yml` runs `01_hello_twin.py` against the playground sim on pushes to `dev` and `main`, using the repo secrets.
 
 ## Resources
 
