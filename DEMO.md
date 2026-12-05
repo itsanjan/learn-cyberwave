@@ -29,6 +29,9 @@
 | 0:45–1:20 | "Now in plain English. Words become an intent, and the intent picks one of 14 poses a human already checked. The AI chooses; it never invents angles." | `python 05_say_a_pose.py "get ready on the left" "grab it" "now lift it" "move to the right and let go" "go home"` | The arm does a pick-and-place. The terminal shows each `understood (grab, left)` line. Point out that "grab it" remembered *left*. |
 | 1:20–1:40 | "Same code, different body: a walking robot." | `python 03_go2_walk.py` (click ⌖ on the Go2 first) | The dog walks forward and turns. |
 | 1:40–2:00 | Pitch line 3. "Plus CI runs a real smoke test against the cloud on every merge, and it can't start a billed sim or move a real robot." | Show the README "What we achieved" section or the green Actions run. | Screenshots and the green check. |
+| ⭐ Optional (+about 35 s) | "And the industry version: a robot gemba walk. The Go2 patrols the datacenter aisle, checks temperature, noise and visuals against real limits, and files a report." | Camera on the blue rack aisle → `python 06_inspection_walk.py`, then open the `reports/…md` it prints | The dog patrols between the racks. The terminal shows ✓ / ! / ✗ per check and **2 issues found** (hot aisle 47.3 °C critical, fan noise warning). |
+
+**When to use the ⭐ row:** if the host gives you more than 2 minutes, or during Q&A ("what's it *for*?"). If you're held to exactly 2 minutes, **swap** it in for the 1:20 Go2 row: it also shows the dog walking, plus a business outcome. It's the strongest close now that the rack aisle exists (`python 07_build_scene.py` rebuilds it if needed). Sensor readings are simulated; say so if asked, because the route, limits and report are real.
 
 ## If something breaks
 
