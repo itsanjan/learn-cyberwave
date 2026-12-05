@@ -20,5 +20,6 @@ Visual proof of each example running in the Cyberwave web app (Quickstart Enviro
 | `screenshots/13_inspection_walk_stop_a.jpg` | `06_inspection_walk.py` | Go2 at the first inspection stop |
 | `screenshots/14_inspection_walk_turning.jpg` | `06_inspection_walk.py` | Go2 turning between stops |
 | `screenshots/15_inspection_walk_later_stop.jpg` | `06_inspection_walk.py` | Go2 at a later stop |
+| `OVERVIEW.md` | (project overview) | One document covering every example, with all screenshots 00–15 and a diagram of the pipeline |
 
 Note: the screenshots show the environment UUID and run IDs, but no API keys.

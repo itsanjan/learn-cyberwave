@@ -1,5 +1,7 @@
 # learn-cyberwave
 
+**📖 [Project overview → docs/OVERVIEW.md](docs/OVERVIEW.md)**
+
 Learning repo for the [Cyberwave](https://cyberwave.com) Physical AI workshop (Pune, 2026-12-05). Each numbered script adds one idea on top of the last: a robot arm and a quadruped, controlled from Python as a digital twin. The same code is meant to drive a simulated twin and a real robot.
 
 ## What we achieved
