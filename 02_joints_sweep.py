@@ -24,6 +24,7 @@ How it works
 Run:  python 02_joints_sweep.py
 """
 import math
+import sys
 import time
 
 from cw_utils import connect, get_twin, observer, read_joints
@@ -32,15 +33,38 @@ from cw_utils import connect, get_twin, observer, read_joints
 ANGLE = 15      # degrees. Small on purpose: the same script must be safe on a real arm.
 SETTLE = 1.5    # seconds to wait after each command so the twin can get there.
 TOL = 2.0       # degrees of error allowed. Real motors never hit a target exactly.
+RETRIES = 3     # readback attempts per check before calling it a failure.
 
 cw = connect("playground")
 arm = get_twin(cw)
 names = arm.joints.list()   # SO-101: ['_1'..'_6'] = shoulder pan ... gripper
+
+# Optional first argument = how many joints to sweep: `python 02_joints_sweep.py 3`.
+# Why: the full 6-joint sweep takes about 45 s, too long for a 30 s demo slot.
+# CI runs it with no argument, so the full sweep is still tested there.
+if len(sys.argv) > 1:
+    names = names[: int(sys.argv[1])]
 print(f"Twin: {arm}\nJoints: {names}\n")
 
 # Independent reader (see module docstring, step 2).
 cw_obs, watch = observer(arm)
 read_joints(watch)  # first read starts its MQTT listener, so later reads are fresh
+
+# Handshake: send a harmless "marker" command, then wait until the observer
+# actually sees it arrive. Why: right after connecting, the observer can miss the
+# first update. Rehearsal runs then failed the very first check (17/18, 8/9),
+# and retrying didn't help because it kept reading the same stale copy.
+# Proving the round trip works BEFORE testing makes the test itself trustworthy.
+MARKER = 1.0   # degrees: tiny and harmless, but different from 0 so we can see it arrive
+arm.joints.set({names[0]: MARKER}, degrees=True)
+for _ in range(20):                       # up to about 10 s
+    if abs(math.degrees(read_joints(watch).get(names[0], 0.0)) - MARKER) < 0.5:
+        break
+    time.sleep(0.5)
+else:
+    print("warning: observer never saw the handshake; results may be unreliable")
+arm.joints.set({names[0]: 0}, degrees=True)
+time.sleep(SETTLE)
 
 rows = []  # (joint, target°, measured°, ok) for the summary
 try:
@@ -53,8 +77,16 @@ try:
 
             # State is reported in radians; convert to compare with our target.
             # NaN = joint missing from the reading (it then fails the check).
-            actual = math.degrees(read_joints(watch).get(name, float("nan")))
-            ok = abs(actual - target) <= TOL
+            # Re-read up to RETRIES times before failing. Why: the observer's
+            # copy arrives over the network and can lag a moment. Without this,
+            # a rehearsal run scored a flaky 17/18. Real sensor checks also
+            # allow a short settle window.
+            for _ in range(RETRIES):
+                actual = math.degrees(read_joints(watch).get(name, float("nan")))
+                ok = abs(actual - target) <= TOL
+                if ok:
+                    break
+                time.sleep(0.5)
             rows.append((name, target, actual, ok))
             print(f"  {name:>4}  target {target:+4d}°  read {actual:+7.2f}°  {'✓' if ok else '✗'}")
 finally:
