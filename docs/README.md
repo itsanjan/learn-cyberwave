@@ -22,5 +22,7 @@ Visual proof of each example running in the Cyberwave web app (Quickstart Enviro
 | `screenshots/15_inspection_walk_later_stop.jpg` | `06_inspection_walk.py` | Go2 at a later stop |
 | `screenshots/16_scene_lined_up.jpg` | `02_joints_sweep.py` / demo | Both twins lined up on one line for the demo: arm at x = -0.6, dog at x = +0.6 |
 | `OVERVIEW.md` | (project overview) | One document covering every example, with all screenshots 00–15 and a diagram of the pipeline |
+| `gifs/so101_say_a_pose.gif` | `05_say_a_pose.py` | Arm doing pick-and-place from plain English (animated) |
+| `gifs/go2_walk.gif` | `03_go2_walk.py` | Go2 walking forward and turning in browser Playground Mode (animated) |
 
 Note: the screenshots show the environment UUID and run IDs, but no API keys.
