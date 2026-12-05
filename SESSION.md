@@ -1,6 +1,6 @@
 # Build with Cyberwave: The Physical AI Workshop
 
-**Date:** 2026-12-05 · 10:00 AM – 3:00 PM
+**Date:** 2026-12-05 · 10:00 AM – 4:00 PM (runs until 4 PM)
 **Venue:** Technogise, Orville Business Port, Office 411, 4th Floor, Viman Nagar, Pune
 **Hosts:** Aditya Bisht & Khushi Sharma (Cyberwave Pune Chapter)
 **Event page:** https://luma.com/ez2m2zaa
@@ -123,8 +123,9 @@ cw.disconnect()
 | `02_joints_sweep.py` | Software | Sweep all joints, read the state back | ✅ 18/18 via observer |
 | `03_go2_walk.py` | Hardware | Go2 locomotion in playground | ✅ walks in browser Playground Mode (stored position unchanged) |
 | `04_live.py` | Hardware | Same sweep against a real robot | ⬜ |
-| `05_say_a_pose.py` | AI/ML | Text → keyframe pose | ⬜ |
+| `05_say_a_pose.py` | AI/ML | Text → keyframe pose | ✅ 14 poses, keyword intents + side memory |
 | `DEMO.md` | Product | 2-min demo script + 3-line pitch | ⬜ |
+| `06_inspection_walk.py` | Industry (final) | Gemba-walk style inspection: the robot (Go2 or drone) visits waypoints in a datacenter or warehouse and checks noise / visual / temperature at each stop, then writes a report | ⬜ |
 
 ## Open-build project ideas (1:30 – 2:30)
 
@@ -153,6 +154,7 @@ Goal: a demo that works in under 2 minutes, and a robot that physically moves (t
 - **Playground Mode lives in the browser tab (verified visually, see `docs/screenshots/`):** in the environment page choose SIMULATE → engine **Playground Mode** (free). With that tab open, SDK commands visibly move the twins: the arm sweeps its joints, and the Go2 walks forward and turns. The *server-side* stored position does NOT change (03 measures 0.000 m), because the physics runs in the browser. The EDIT view shows the layout only, not motion.
 - **MuJoCo failed to start** for our Quickstart Environment: "failed to initialize simulator: Failed to load environment d7af5b61…" (screenshot 02). Not a credits message. Ask the organizers. The SIMULATE button defaults to MuJoCo, so pick Playground Mode first.
 - **Both twins spawn at (0, 0)** and overlap. Moved the arm with `arm.edit_position(x=1.0, y=0, z=0)`.
+- **05 say-a-pose:** words → (action, side) intent → one of the 14 catalog keyframe poses → smooth 12-step move. Bug found on the first run: "grab it" after "ready on the left" went to the center. Fixed with a one-variable conversation memory (the last side mentioned). The LLM upgrade only replaces `understand()`.
 - `python-dotenv`: inside heredoc/stdin scripts use `load_dotenv(".env")` (auto-discovery asserts).
 - Env: https://cyberwave.com/anjans-workspace/envs/quickstart-environment
 
