@@ -6,3 +6,6 @@ reports/
 # LinkedIn videos: large, kept local only (see docs/linkedin/README.md)
 docs/linkedin/media/*
 !docs/linkedin/media/.gitkeep
+
+# macOS Finder metadata
+.DS_Store

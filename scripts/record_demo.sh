@@ -6,11 +6,12 @@
 # Motive
 #   A good social clip is one clean take: terminal on the left, robots moving
 #   in the browser on the right, no fumbling between commands. This script
-#   starts a macOS screen recording, runs the three demo scripts back to back
+#   starts a macOS screen recording, runs the four demo scripts back to back
 #   with big captions in between, then stops. You only arrange the windows.
 #
 # Before running
-#   1. Chrome: Quickstart Environment, Playground Mode active, both robots in view.
+#   1. Chrome: Quickstart Environment, Playground Mode active, robots AND the blue
+#      rack aisle in view (run `python 07_build_scene.py` first if it's missing).
 #   2. Terminal on the LEFT half, Chrome on the RIGHT half. Large terminal font.
 #   3. Do Not Disturb ON; close email/chat (the recording captures the whole screen).
 #   4. First run only: macOS will ask to allow Screen Recording for your terminal
@@ -29,7 +30,7 @@ cd "$(dirname "$0")/.."
 source .venv/bin/activate
 
 OUT="docs/linkedin/media/cyberwave_demo_$(date +%H%M).mov"
-MAX_SECONDS=150   # hard cap, so a stuck script can't record forever
+MAX_SECONDS=200   # hard cap, so a stuck script can't record forever (4 scenes ≈ 150 s)
 
 banner() { printf '\n\033[1;36m━━━  %s  ━━━\033[0m\n\n' "$1"; sleep 1.5; }
 
@@ -49,15 +50,21 @@ stop_recording() {
 trap stop_recording EXIT
 sleep 2   # let the recorder spin up before anything happens on screen
 
-banner "1/3  Trust: command every joint, verify through an independent client"
+banner "1/4  Trust: command every joint, verify through an independent client"
 python 02_joints_sweep.py 3
 
-banner "2/3  Plain English → intent → one of 14 human-checked poses"
+banner "2/4  Plain English → intent → one of 14 human-checked poses"
 python 05_say_a_pose.py "get ready on the left" "grab it" "now lift it" \
                         "move to the right and let go" "go home"
 
-banner "3/3  Same code, different body: Unitree Go2 walks"
+banner "3/4  Same code, different body: Unitree Go2 walks"
 python 03_go2_walk.py
+
+# The closer: the business use case. The Go2 patrols the rack aisle that 07 built,
+# and the terminal shows each check and the 2 issues it finds. --seed fixes the
+# simulated readings, so every take finds the same faults (no surprises on camera).
+banner "4/4  Robot gemba walk: datacenter inspection → report"
+python 06_inspection_walk.py --seed 42
 
 banner "github.com/itsanjan/learn-cyberwave · built at the Cyberwave Physical AI workshop, Pune"
 sleep 2
