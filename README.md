@@ -65,9 +65,10 @@ Screenshots of each example running in the Cyberwave web app are in [`docs/`](do
 
 ## CI
 
-`.github/workflows/ci.yml` runs `ruff check` and a compile check on every push and pull request. It never calls the Cyberwave API and uses no secrets.
+Two workflows run on this repo:
 
-`.github/workflows/hello-twin.yml` runs `01_hello_twin.py` against the playground sim on pushes to `dev` and `main`, using the repo secrets.
+- **Lint** (`.github/workflows/ci.yml`): `ruff check` and a compile check on every push and pull request. No secrets.
+- **Smoke test** (`.github/workflows/smoke.yml`): runs `02_joints_sweep.py` against the real Cyberwave API in the free playground sim. It runs on pushes to `main` and on manual trigger only, never on PRs or `dev`. It uses the repo secrets, and `CW_MODE` is pinned to `playground`, so it can't start a billed MuJoCo run or move a real robot.
 
 ## Resources
 

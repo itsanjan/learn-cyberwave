@@ -58,7 +58,10 @@ The user runs two Claude Code sessions on this repo:
 Rules:
 - **One stage = one PR**, e.g. `stage/02-joints-sweep`. The builder messages the maintainer when a stage is done, with the files touched and what changed.
 - **File ownership avoids edit clashes:** the maintainer doesn't change script *logic*. Docstring, comment and formatting edits on finished scripts are fine, and so are renames as long as the maintainer tells the builder. The builder doesn't edit `README.md` or `.github/`.
-- **CI never needs secrets and never calls Cyberwave:** lint and compile-check only (no API key, no billed sims).
+- **CI has two jobs:**
+  - `ci.yml` (every push and PR): lint and compile-check only. No secrets, no API calls.
+  - `smoke.yml` (push to `main` plus manual `workflow_dispatch`): runs `02_joints_sweep.py` against Cyberwave in **playground only**, using repo secrets. It fails if any joint check fails (non-zero exit). It runs one at a time (concurrency group) with a timeout of about 5 min.
+  - **Never** `simulation` (billed MuJoCo) or `live` (real robot) in CI. `cw_utils.connect()` enforces this when `CI` is set. Don't weaken that guard.
 - `.env` must never be staged. Check `git status` before every commit.
 - Creating the GitHub repo, pushing and opening PRs are outward-facing: **ask the user first**. Never merge a PR yourself.
 

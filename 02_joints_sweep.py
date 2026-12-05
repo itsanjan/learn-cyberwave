@@ -18,6 +18,8 @@ How it works
 3. For each joint: go to +15°, -15°, 0°; after each move, read the joint
    through the observer and compare it to the target within a tolerance.
 4. Always put every joint back to 0° at the end, even if something crashed.
+5. Exit 0 only if every check passed. This makes the script usable as the
+   CI smoke test (see .github/workflows/).
 
 Run:  python 02_joints_sweep.py
 """
@@ -63,4 +65,11 @@ finally:
     cw_obs.disconnect()
 
 passed = sum(r[3] for r in rows)   # True counts as 1
-print(f"\n{passed}/{len(rows)} readbacks within ±{TOL}° (seen by an independent client via MQTT)")
+expected = len(names) * 3          # 3 targets per joint
+print(f"\n{passed}/{expected} readbacks within ±{TOL}° (seen by an independent client via MQTT)")
+
+# Exit code = the verdict. Why: this script doubles as the CI smoke test.
+# A non-zero exit makes the GitHub Actions job go red; printing ✗ alone wouldn't.
+# Comparing to `expected` (not len(rows)) also catches a sweep that stopped early.
+if passed != expected:
+    raise SystemExit(1)

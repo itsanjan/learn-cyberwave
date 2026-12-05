@@ -57,6 +57,13 @@ def connect(mode: str = "playground") -> Cyberwave:
     # affect("simulation") REUSES an active run instead of starting a new one.
     mode = os.getenv("CW_MODE", mode)
 
+    # CI safety guard. GitHub Actions sets CI=true on every runner.
+    # Why: CI runs unattended on every push to main. "simulation" would start a
+    # billed MuJoCo run nobody is watching, and "live" would move a real robot
+    # with nobody next to it. So in CI, only the free playground is allowed.
+    if os.getenv("CI") and mode != "playground":
+        raise SystemExit(f"Refusing runtime {mode!r} in CI: only 'playground' is allowed.")
+
     cw = Cyberwave()      # reads CYBERWAVE_API_KEY / CYBERWAVE_ENVIRONMENT_ID
     cw.affect(mode)       # every later command goes to this runtime
     print(f"[cw_utils] runtime: {mode}")
