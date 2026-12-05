@@ -39,7 +39,9 @@ python 02_joints_sweep.py          # run any numbered script from the repo root
 - SO-101 joints are named `_1`..`_6` (shoulder pan → gripper), not the `shoulder_pan` names used in the docs.
 - The SO-101 asset metadata includes named keyframe poses ("starting pose", "ready to grab the center/left", …) and motor specs (Feetech STS3215, gear ratios).
 - `load_dotenv()` with no path crashes in stdin/heredoc scripts. Pass a path: `load_dotenv(".env")`.
-- **Go2 in playground (tested by 03):** `move_forward` / `turn_left` are *accepted* (no `NotSimulatedError`), but the twin's stored position doesn't change. Real locomotion most likely needs MuJoCo (billed; the docs quickstart drives the Go2 there) or a live robot. Not verified. Arm joint commands are fine in playground.
+- **Playground Mode lives in the browser tab (verified visually, see `docs/screenshots/`):** in the environment page choose SIMULATE → engine **Playground Mode** (free). With that tab open, SDK commands visibly move the twins: the arm sweeps its joints, and the Go2 walks forward and turns. The *server-side* stored position does NOT change (03 measures 0.000 m), because the physics runs in the browser. The EDIT view shows the layout only, not motion.
+- **MuJoCo failed to start** for our Quickstart Environment: "failed to initialize simulator: Failed to load environment d7af5b61…" (screenshot 02). Not a credits message. Ask the organizers. The SIMULATE button defaults to MuJoCo, so pick Playground Mode first.
+- **Both twins spawn at (0, 0)** and overlap. Moved the arm with `arm.edit_position(x=1.0, y=0, z=0)`.
 
 ## Safety and cost rules
 

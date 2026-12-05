@@ -32,6 +32,8 @@ Never commit `.env`. It is in `.gitignore`.
 
 Scripts with a number are run directly, e.g. `python 02_joints_sweep.py`.
 
+Screenshots of each example running in the Cyberwave web app are in [`docs/`](docs/README.md).
+
 ## Safety
 
 - The default runtime is `playground`, a free lightweight sim.

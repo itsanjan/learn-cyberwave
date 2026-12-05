@@ -51,8 +51,15 @@ def connect(mode: str = "playground") -> Cyberwave:
     if not os.getenv("CYBERWAVE_ENVIRONMENT_ID"):
         raise SystemExit("Set CYBERWAVE_ENVIRONMENT_ID in .env (see .env.example).")
 
+    # Override without editing code: `CW_MODE=simulation python 02_joints_sweep.py`.
+    # Why: we normally stay on the free playground, but when a MuJoCo run is
+    # already active (started from the browser) we can point scripts at it.
+    # affect("simulation") REUSES an active run instead of starting a new one.
+    mode = os.getenv("CW_MODE", mode)
+
     cw = Cyberwave()      # reads CYBERWAVE_API_KEY / CYBERWAVE_ENVIRONMENT_ID
     cw.affect(mode)       # every later command goes to this runtime
+    print(f"[cw_utils] runtime: {mode}")
     return cw
 
 
