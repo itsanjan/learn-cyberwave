@@ -2,6 +2,23 @@
 
 Learning repo for the [Cyberwave](https://cyberwave.com) Physical AI workshop (Pune, 2026-12-05). Each numbered script adds one idea on top of the last: a robot arm and a quadruped, controlled from Python as a digital twin. The same code is meant to drive a simulated twin and a real robot.
 
+## What we achieved
+
+| Before | After |
+|---|---|
+| ![Sweep starting](docs/screenshots/03_sweep_playground_before.jpg) | ![Shoulder pan moved](docs/screenshots/04_sweep_playground_shoulder_pan_moved.jpg) |
+| `02_joints_sweep`: arm at rest | `02_joints_sweep`: shoulder pan rotated, 18/18 joint readbacks within ±2° (all 6 joints at ±15°) |
+
+| Before | After |
+|---|---|
+| ![Go2 before walk](docs/screenshots/06_go2_before_walk.jpg) | ![Go2 after move forward](docs/screenshots/07_go2_after_move_forward.jpg) |
+| `03_go2_walk`: Go2 at start | `03_go2_walk`: Go2 walks forward in browser Playground Mode (server-side position unchanged) |
+
+| Scene setup | Known issue |
+|---|---|
+| ![Arm moved out of the dog](docs/screenshots/01_so101_arm_edit_mode.jpg) | ![MuJoCo failed to load](docs/screenshots/02_mujoco_failed_to_load_env.jpg) |
+| `01_hello_twin`: arm moved to x = 1, clear of the dog | MuJoCo run fails to load the Quickstart Environment (see [`SESSION.md`](SESSION.md)) |
+
 ## Setup
 
 Requires Python 3.10+ (the Cyberwave SDK does not support 3.9).
