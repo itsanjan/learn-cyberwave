@@ -27,6 +27,7 @@ Never commit `.env`. It is in `.gitignore`.
 |---|---|---|
 | `01_hello_twin.py` | Hello twin | Prove the whole chain works: key, environment, twin, one command, the arm moves |
 | `02_joints_sweep.py` | Joint sweep | "Command, then verify": move every joint and read it back through an independent observer |
+| `03_go2_walk.py` | Go2 walk | Can a robot dog move in the free playground? Settle the docs-vs-SDK question by experiment |
 | `cw_utils.py` | Shared helpers | Setup and SDK workarounds in one place, imported by the numbered scripts |
 
 Scripts with a number are run directly, e.g. `python 02_joints_sweep.py`.

@@ -121,7 +121,7 @@ cw.disconnect()
 | `01_hello_twin.py` | Setup | Create an SO101 twin, move one joint in sim | ✅ runs |
 | `cw_utils.py` | Software | Shared connect + twin helper (env-id workaround, warm-up, observer) | ✅ |
 | `02_joints_sweep.py` | Software | Sweep all joints, read the state back | ✅ 18/18 via observer |
-| `03_go2_walk.py` | Hardware | Go2 locomotion in playground | ⬜ |
+| `03_go2_walk.py` | Hardware | Go2 locomotion in playground | ✅ ran: accepted, position unchanged |
 | `04_live.py` | Hardware | Same sweep against a real robot | ⬜ |
 | `05_say_a_pose.py` | AI/ML | Text → keyframe pose | ⬜ |
 | `DEMO.md` | Product | 2-min demo script + 3-line pitch | ⬜ |
@@ -150,6 +150,7 @@ Goal: a demo that works in under 2 minutes, and a robot that physically moves (t
 - **SO101 joints** are named `_1`..`_6` (`_1` shoulder pan → `_6` gripper).
 - **First command can be dropped** while the controller attaches. Send a warm-up command and wait about 3 s.
 - **Readback lies:** `joints.set()` writes the target into the commanding twin's local cache, so reading it back always "passes". Verify through a second client (`cw_utils.observer`). This proves a round trip through the cloud broker, not physics.
+- **Go2 in playground:** walk commands are accepted (no `NotSimulatedError`, so the docs win over the SDK docstring), but the stored position stays at (0, 0). Moving it most likely needs MuJoCo (billed) or the real robot (not verified). Check whether the browser view animates.
 - `python-dotenv`: inside heredoc/stdin scripts use `load_dotenv(".env")` (auto-discovery asserts).
 - Env: https://cyberwave.com/anjans-workspace/envs/quickstart-environment
 

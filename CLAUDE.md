@@ -39,7 +39,7 @@ python 02_joints_sweep.py          # run any numbered script from the repo root
 - SO-101 joints are named `_1`..`_6` (shoulder pan → gripper), not the `shoulder_pan` names used in the docs.
 - The SO-101 asset metadata includes named keyframe poses ("starting pose", "ready to grab the center/left", …) and motor specs (Feetech STS3215, gear ratios).
 - `load_dotenv()` with no path crashes in stdin/heredoc scripts. Pass a path: `load_dotenv(".env")`.
-- Go2 locomotion in sim: the docs say it works in playground, while the SDK docstring says sim raises `NotSimulatedError`. Not yet verified.
+- **Go2 in playground (tested by 03):** `move_forward` / `turn_left` are *accepted* (no `NotSimulatedError`), but the twin's stored position doesn't change. Real locomotion most likely needs MuJoCo (billed; the docs quickstart drives the Go2 there) or a live robot. Not verified. Arm joint commands are fine in playground.
 
 ## Safety and cost rules
 
@@ -47,7 +47,21 @@ python 02_joints_sweep.py          # run any numbered script from the repo root
 - `"live"` moves real motors: ask first, use small angles (≤ 15°), one joint at a time, and always return to 0 in a `finally:` block.
 - Long runs: scripts take 30–90 s (network + settle waits). Use generous timeouts.
 
+## Two-window workflow (builder + maintainer)
+
+The user runs two Claude Code sessions on this repo:
+- **Builder** writes and runs the numbered scripts and `cw_utils.py`, and updates `SESSION.md` status and gotchas.
+- **Maintainer** works after each stage the builder finishes. It updates `README.md`, the CI workflows (`.github/workflows/`), cleanup and docstring polish, then prepares a branch and a PR for that stage.
+
+Rules:
+- **One stage = one PR**, e.g. `stage/02-joints-sweep`. The builder messages the maintainer when a stage is done, with the files touched and what changed.
+- **File ownership avoids edit clashes:** the maintainer doesn't change script *logic*. Docstring, comment and formatting edits on finished scripts are fine, and so are renames as long as the maintainer tells the builder. The builder doesn't edit `README.md` or `.github/`.
+- **CI never needs secrets and never calls Cyberwave:** lint and compile-check only (no API key, no billed sims).
+- `.env` must never be staged. Check `git status` before every commit.
+- Creating the GitHub repo, pushing and opening PRs are outward-facing: **ask the user first**. Never merge a PR yourself.
+
 ## Workflow notes
 
-- Not a git repo yet. Pushing to GitHub is on the follow-up list; ask before creating a remote or pushing.
+- Git: remote `github.com/itsanjan/learn-cyberwave` (private). Work happens on `dev`; `main` is the stable branch. The maintainer window owns commits, branches and PRs; ask the user before pushing or opening a PR.
+- Lint locally with `uvx ruff check .` (CI runs the same check). Fix imports with `uvx ruff check --select I --fix <file>`.
 - After finishing a script: run it, then update the status table and the "Hands-on learnings / gotchas" section in `SESSION.md`.
