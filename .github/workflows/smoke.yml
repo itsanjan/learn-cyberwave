@@ -1,0 +1,47 @@
+# Smoke test: runs the joint sweep against the real Cyberwave API.
+#
+# Why this exists: lint alone can't tell us the SDK, the account and the
+# environment still work together. This job proves they do, end to end.
+#
+# Why it is safe: CW_MODE is pinned to "playground" (free, in-browser-style sim),
+# and cw_utils refuses any other runtime when CI=true. So it can never start a
+# billed MuJoCo run or move a real robot.
+#
+# Why main + manual only: it uses repo secrets, so it must not run on pull
+# requests or dev pushes. A PR could otherwise run code that reads the secrets.
+name: smoke
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One smoke run at a time. Queue instead of cancelling, so a run is never cut off mid-sweep.
+concurrency:
+  group: cyberwave-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      CW_MODE: playground
+      CYBERWAVE_API_KEY: ${{ secrets.CYBERWAVE_API_KEY }}
+      CYBERWAVE_ENVIRONMENT_ID: ${{ secrets.CYBERWAVE_ENVIRONMENT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # Pinned: the CYBERWAVE_ENVIRONMENT_ID workaround in cw_utils is specific to 0.7.6.
+      - name: Install dependencies
+        run: pip install cyberwave==0.7.6 python-dotenv
+
+      - name: Joint sweep (playground only)
+        run: python 02_joints_sweep.py

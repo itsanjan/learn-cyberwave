@@ -1,0 +1,30 @@
+name: ci
+
+# Lint and compile-check only. No secrets and no Cyberwave API calls here,
+# so CI never runs billed simulations or touches hardware.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: pip install ruff
+
+      - name: Lint (ruff check)
+        run: ruff check .
+
+      - name: Compile check
+        run: python -m py_compile $(git ls-files '*.py')

@@ -21,6 +21,35 @@
 
 ---
 
+## Plan of action (from 11:45)
+
+Theme: **one small example per skill track** (AI/ML · software · hardware · product). Each one fits in 15–30 min and leaves a working script plus one note.
+
+| Time | Track | Do | Done when |
+|---|---|---|---|
+| 11:45 – 12:15 | 🧑‍💻 Software | `cw_utils.py` (shared connect/twin helper) + `02_joints_sweep.py`: sweep each joint ±15°, read the state back, log a table | All 6 joints move, and the readback matches the commands |
+| 12:15 – 12:40 | 🔌 Hardware | `03_go2_walk.py` in playground (settle docs vs SDK). Look at the SO-101 motor specs (Feetech STS3215, gear ratios, torque limits) in the asset metadata | Go2 moves *or* the error is documented. 3 hardware facts noted |
+| 12:40 – 1:00 | 🔌 Hardware | Ask the hosts about a real robot / remote lab → `04_live.py` = same sweep with `affect("live")`, small angles only | A real arm moves, or the blocker is noted |
+| 1:00 – 1:30 | Lunch | Talk to people: what are they building? | 2–3 contacts noted |
+| 1:30 – 2:05 | 🤖 AI/ML | `05_say_a_pose.py`: text command → named SO-101 keyframe pose ("ready to grab left", "starting pose"…). Start with keyword matching; upgrade to an LLM if time | Typing a sentence moves the arm to the right pose |
+| 2:05 – 2:25 | 📈 Product | Combine into a **2-min demo**: sweep → say-a-pose → (live if available). Write a 3-line pitch: problem, what I built, what next | Demo runs end-to-end twice in a row |
+| 2:25 – 2:30 | Showcase | Present | |
+| 2:30 – 3:00 | Networking | Builders Program desk. Ask about the SDK bug and the docs gaps | Applied, or I know how to apply |
+| Evening | 📈 Product | Push repo to GitHub, write a short post: "what I learned building with physical AI" | Link posted |
+
+**Rules for the day**
+- Playground only. **No MuJoCo** unless a feature needs it (cameras), and then always pass `duration=` (it bills credits and `disconnect()` doesn't stop it).
+- Always pass `degrees=` explicitly. Live robot: angles ≤ 15° and one joint at a time.
+- If something blocks for more than 10 min: note it, ask a host, move on.
+
+**Skills shown by each example (for CV / post)**
+- Software: SDK integration, MQTT-based control, reusable helpers, debugging a library bug (the workspace-scoping issue).
+- Hardware: servo specs, joint limits, sim-to-real safety, live vs simulated runtimes.
+- AI/ML: natural language → robot action mapping (the base pattern behind LLM robot agents).
+- Product: scoping a 2-minute demo, pitching it, writing up and shipping it publicly.
+
+---
+
 ## Setup checklist
 
 - [x] Sign up: https://cyberwave.com/signup
@@ -37,7 +66,7 @@
   CYBERWAVE_API_KEY=your_api_key_here
   # CYBERWAVE_WORKSPACE_ID=...   # only needed if the token covers multiple workspaces
   ```
-- [ ] Run `01_hello_twin.py` successfully in simulation
+- [x] Run `01_hello_twin.py` successfully in simulation
 
 ---
 
@@ -55,11 +84,11 @@ arm.edit_position(x=1.0, y=0.0, z=0.5)    # place it in the scene
 arm.edit_rotation(yaw=90)                 # degrees
 
 names = arm.joints.list()
-arm.joints.set(names[0], 20)              # DEGREES by default (degrees=False for radians)
-arm.joints.print_joint_states()
+arm.joints.set({names[0]: 20}, degrees=True)  # default is RADIANS on arm twins: always pass degrees=
+print(dict(arm.joints.get(timeout=5)))    # live joint state, radians
 
 dog = cw.twin("unitree/go2")              # locomotion twin
-dog.move_forward(0.3)                     # live/driver only: raises NotSimulatedError in sim
+dog.move_forward(0.3)                     # docs: works in playground; SDK 0.7.6 docstring says sim raises NotSimulatedError. Test it.
 
 cw.disconnect()
 ```
@@ -72,18 +101,30 @@ cw.disconnect()
 - **Drivers:** subclass `BaseDriver` to expose keyboard controls in the dashboard.
 - **Aerial:** `takeoff()`, `land()`, `hover()`.
 
-**Docs:** https://docs.cyberwave.com · **SDK:** https://github.com/cyberwave-os/cyberwave-python
+**Docs:** https://docs.cyberwave.com/overview · **SDK:** https://github.com/cyberwave-os/cyberwave-python
+
+**Useful doc pages**
+- Python SDK: https://docs.cyberwave.com/overview/tools/python-sdk.md
+- SO-101 in browser: https://docs.cyberwave.com/overview/hello-robot.md · Arm commands: https://docs.cyberwave.com/feature-reference/arm-commands.md · Cartesian: https://docs.cyberwave.com/feature-reference/arm-cartesian-control.md
+- Go2 tutorial: https://docs.cyberwave.com/tutorials/go2-digital-to-physical.md · SO-101 teleop/dataset: https://docs.cyberwave.com/tutorials/so101-teleop-dataset.md
+- Remote lab (real SO-101): https://docs.cyberwave.com/overview/develop-remote-hardware.md
+- Credits: https://docs.cyberwave.com/billing/credits.md · Troubleshooting: https://docs.cyberwave.com/support/troubleshooting.md · Index: https://docs.cyberwave.com/llms.txt
+
+**From the docs:** `disconnect()` does NOT stop a MuJoCo sim (it runs until `duration` expires). Pass `affect("simulation", duration=300)` to cap cost. Camera frames need MuJoCo (not playground).
 
 ---
 
 ## Planned scripts
 
-| File | Goal | Status |
-|---|---|---|
-| `01_hello_twin.py` | Create an SO101 twin, move one joint in sim | ⬜ |
-| `02_joints_sweep.py` | Loop through all joints, read state back | ⬜ |
-| `03_go2_walk.py` | Drive the Go2 dog in sim | ⬜ |
-| `04_live.py` | Same code against a real robot at the venue | ⬜ |
+| File | Track | Goal | Status |
+|---|---|---|---|
+| `01_hello_twin.py` | Setup | Create an SO101 twin, move one joint in sim | ✅ runs |
+| `cw_utils.py` | Software | Shared connect + twin helper (env-id workaround, warm-up, observer) | ✅ |
+| `02_joints_sweep.py` | Software | Sweep all joints, read the state back | ✅ 18/18 via observer |
+| `03_go2_walk.py` | Hardware | Go2 locomotion in playground | ✅ walks in browser Playground Mode (stored position unchanged) |
+| `04_live.py` | Hardware | Same sweep against a real robot | ⬜ |
+| `05_say_a_pose.py` | AI/ML | Text → keyframe pose | ⬜ |
+| `DEMO.md` | Product | 2-min demo script + 3-line pitch | ⬜ |
 
 ## Open-build project ideas (1:30 – 2:30)
 
@@ -104,6 +145,16 @@ Goal: a demo that works in under 2 minutes, and a robot that physically moves (t
 
 
 ### Hands-on learnings / gotchas
+- **SDK 0.7.6 bug:** without `CYBERWAVE_ENVIRONMENT_ID`, `cw.twin("the-robot-studio/so101")` fails with *Asset not found*. Creating the quickstart environment sets `workspace_id`, which hides public catalog assets. Fix: set `CYBERWAVE_ENVIRONMENT_ID` in `.env`.
+- **Units:** `arm.joints.set(...)` defaults to **radians** on arm twins (my first run sent ±20 rad). Always pass `degrees=True` or `degrees=False`.
+- **SO101 joints** are named `_1`..`_6` (`_1` shoulder pan → `_6` gripper).
+- **First command can be dropped** while the controller attaches. Send a warm-up command and wait about 3 s.
+- **Readback lies:** `joints.set()` writes the target into the commanding twin's local cache, so reading it back always "passes". Verify through a second client (`cw_utils.observer`). This proves a round trip through the cloud broker, not physics.
+- **Playground Mode lives in the browser tab (verified visually, see `docs/screenshots/`):** in the environment page choose SIMULATE → engine **Playground Mode** (free). With that tab open, SDK commands visibly move the twins: the arm sweeps its joints, and the Go2 walks forward and turns. The *server-side* stored position does NOT change (03 measures 0.000 m), because the physics runs in the browser. The EDIT view shows the layout only, not motion.
+- **MuJoCo failed to start** for our Quickstart Environment: "failed to initialize simulator: Failed to load environment d7af5b61…" (screenshot 02). Not a credits message. Ask the organizers. The SIMULATE button defaults to MuJoCo, so pick Playground Mode first.
+- **Both twins spawn at (0, 0)** and overlap. Moved the arm with `arm.edit_position(x=1.0, y=0, z=0)`.
+- `python-dotenv`: inside heredoc/stdin scripts use `load_dotenv(".env")` (auto-discovery asserts).
+- Env: https://cyberwave.com/anjans-workspace/envs/quickstart-environment
 
 
 ### Questions to ask
@@ -118,4 +169,5 @@ Goal: a demo that works in under 2 minutes, and a robot that physically moves (t
 
 - [ ] Apply to the Cyberwave Builders Program (4 weeks, real robots shipped): https://bit.ly/47JR3Dj
 - [ ] Push this repo to GitHub
-- [ ] Write up what I built
+- [ ] Write up what I built (project overview using `docs/screenshots/`)
+- [ ] Ask the organizers: credits, and why MuJoCo fails to load the Quickstart Environment

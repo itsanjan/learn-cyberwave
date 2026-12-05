@@ -1,0 +1,17 @@
+# Screenshots
+
+Visual proof of each example running in the Cyberwave web app (Quickstart Environment). Captured during the workshop build. Used later for the project overview.
+
+| File | Script | What it shows |
+|---|---|---|
+| `screenshots/00_scene_overlapping_twins.jpg` | `01_hello_twin.py` | Both twins spawned at (0, 0), so they overlap in the scene |
+| `screenshots/01_so101_arm_edit_mode.jpg` | `01_hello_twin.py` | SO-101 arm moved to x = 1 in edit mode |
+| `screenshots/02_mujoco_failed_to_load_env.jpg` | `01_hello_twin.py` (`CW_MODE=simulation`) | MuJoCo error panel: the Quickstart Environment failed to load |
+| `screenshots/03_sweep_playground_before.jpg` | `02_joints_sweep.py` | Sweep starting, arm at rest |
+| `screenshots/04_sweep_playground_shoulder_pan_moved.jpg` | `02_joints_sweep.py` | Shoulder pan joint moved during the sweep |
+| `screenshots/05_sweep_playground_later_joint.jpg` | `02_joints_sweep.py` | A later joint moved during the sweep |
+| `screenshots/06_go2_before_walk.jpg` | `03_go2_walk.py` | Go2 dog before any command |
+| `screenshots/07_go2_after_move_forward.jpg` | `03_go2_walk.py` | Go2 after `move_forward(0.5)` |
+| `screenshots/08_go2_after_turn_left.jpg` | `03_go2_walk.py` | Go2 after `turn_left(pi/4)` |
+
+Note: the screenshots show the environment UUID and run IDs, but no API keys.
