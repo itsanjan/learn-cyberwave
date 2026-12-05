@@ -1,0 +1,28 @@
+name: hello-twin
+
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      CYBERWAVE_API_KEY: ${{ secrets.CYBERWAVE_API_KEY }}
+      CYBERWAVE_ENVIRONMENT_ID: ${{ secrets.CYBERWAVE_ENVIRONMENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install cyberwave python-dotenv
+
+      - name: Run 01_hello_twin.py (playground sim)
+        run: python 01_hello_twin.py
