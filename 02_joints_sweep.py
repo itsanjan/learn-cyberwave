@@ -33,7 +33,7 @@ from cw_utils import connect, get_twin, observer, read_joints
 ANGLE = 15      # degrees. Small on purpose: the same script must be safe on a real arm.
 SETTLE = 1.5    # seconds to wait after each command so the twin can get there.
 TOL = 2.0       # degrees of error allowed. Real motors never hit a target exactly.
-RETRIES = 3     # readback attempts per check before calling it a failure.
+CHECK_TIMEOUT = 5.0   # seconds to keep re-reading one check before calling it a failure.
 
 cw = connect("playground")
 arm = get_twin(cw)
@@ -77,14 +77,16 @@ try:
 
             # State is reported in radians; convert to compare with our target.
             # NaN = joint missing from the reading (it then fails the check).
-            # Re-read up to RETRIES times before failing. Why: the observer's
-            # copy arrives over the network and can lag a moment. Without this,
-            # a rehearsal run scored a flaky 17/18. Real sensor checks also
-            # allow a short settle window.
-            for _ in range(RETRIES):
+            # The observer's copy arrives over the network and can lag a moment,
+            # so a single read is not enough. Poll until the reading matches or CHECK_TIMEOUT runs out. Why: a fixed
+            # number of quick retries gave the observer ~1.5 s to catch up, and CI
+            # still saw a stale 0° on some joints. A time budget lets slow updates
+            # land, and a passing check still returns as soon as it matches.
+            deadline = time.monotonic() + CHECK_TIMEOUT
+            while True:
                 actual = math.degrees(read_joints(watch).get(name, float("nan")))
                 ok = abs(actual - target) <= TOL
-                if ok:
+                if ok or time.monotonic() >= deadline:
                     break
                 time.sleep(0.5)
             rows.append((name, target, actual, ok))
