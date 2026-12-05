@@ -124,7 +124,7 @@ cw.disconnect()
 | `03_go2_walk.py` | Hardware | Go2 locomotion in playground | ✅ walks in browser Playground Mode (stored position unchanged) |
 | `04_live.py` | Hardware | Same sweep against a real robot | ⬜ |
 | `05_say_a_pose.py` | AI/ML | Text → keyframe pose | ✅ 14 poses, keyword intents + side memory |
-| `DEMO.md` | Product | 2-min demo script + 3-line pitch | ⬜ |
+| `DEMO.md` | Product | 2-min demo script + 3-line pitch | ✅ |
 | `06_inspection_walk.py` | Industry (final) | Gemba-walk style inspection: the robot (Go2 or drone) visits waypoints in a datacenter or warehouse and checks noise / visual / temperature at each stop, then writes a report | ⬜ |
 
 ## Open-build project ideas (1:30 – 2:30)
@@ -155,6 +155,7 @@ Goal: a demo that works in under 2 minutes, and a robot that physically moves (t
 - **MuJoCo failed to start** for our Quickstart Environment: "failed to initialize simulator: Failed to load environment d7af5b61…" (screenshot 02). Not a credits message. Ask the organizers. The SIMULATE button defaults to MuJoCo, so pick Playground Mode first.
 - **Both twins spawn at (0, 0)** and overlap. Moved the arm with `arm.edit_position(x=1.0, y=0, z=0)`.
 - **05 say-a-pose:** words → (action, side) intent → one of the 14 catalog keyframe poses → smooth 12-step move. Bug found on the first run: "grab it" after "ready on the left" went to the center. Fixed with a one-variable conversation memory (the last side mentioned). The LLM upgrade only replaces `understand()`.
+- **06 inspection walk:** route → walk → sense → judge against real limits (ASHRAE 18–27 °C inlet, 85 dB(A) action level) → findings with severity and actions → `reports/*.md` + `.json`. Sensors are simulated (Playground has no camera); swap only `read_sensors()` for real data. `--dry-run` runs without the API. Sample: `docs/sample_inspection_report.md`.
 - `python-dotenv`: inside heredoc/stdin scripts use `load_dotenv(".env")` (auto-discovery asserts).
 - Env: https://cyberwave.com/anjans-workspace/envs/quickstart-environment
 
