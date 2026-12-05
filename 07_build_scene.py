@@ -92,18 +92,22 @@ PREFIXES = ("DC ", "WH ")
 
 
 def style(cw, twin, color: str) -> None:
-    """Solid colour + collision off, via the twin's metadata.
+    """Solid colour + collision off (via metadata) + fixed base (welded to the floor).
 
     Why metadata: the SDK has no colour/collision helpers. We set them once in the
     web editor's Twin properties dialog, read the twin back, and found the keys:
     metadata.appearance_override.color and metadata.physics_override.disable_collision.
     Collision off: scenery is visual only, so the robots never snag on it.
+    Fixed base: with collision off, nothing holds a free object up, so in MuJoCo
+    gravity dropped every rack through the floor ("Simulation diverged … left the
+    scene"). Welding scenery to the world is what real site models do anyway.
+    (Playground has no gravity on scenery, which is why it looked fine there.)
     """
     raw = cw.twins.get_raw(twin.uuid)
     meta = dict((raw.get("metadata") if isinstance(raw, dict) else raw.metadata) or {})
     meta["appearance_override"] = {**meta.get("appearance_override", {}), "color": color}
     meta["physics_override"] = {**meta.get("physics_override", {}), "disable_collision": True}
-    cw.twins.update(str(twin.uuid), metadata=meta)
+    cw.twins.update(str(twin.uuid), metadata=meta, fixed_base=True)
 
 
 def build(cw, layout: list[tuple]) -> None:
@@ -117,7 +121,7 @@ def build(cw, layout: list[tuple]) -> None:
         t.edit_position(x=x, y=y, z=z)
         t.edit_rotation(yaw=yaw)        # degrees
         style(cw, t, COLOR[asset])
-        print(f"  placed {name:<16} at ({x:+.1f}, {y:+.1f})  {COLOR[asset]}  collision off")
+        print(f"  placed {name:<16} at ({x:+.1f}, {y:+.1f})  {COLOR[asset]}  fixed, no collision")
 
 
 def remove(cw) -> None:
